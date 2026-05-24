@@ -10,11 +10,12 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['vite.svg'],
       manifest: {
-        name: 'Investment Advisor',
-        short_name: 'Advisor',
-        description: 'Investment advisor web application',
-        theme_color: '#0f172a',
-        background_color: '#ffffff',
+        name: 'Socratic Mirror',
+        short_name: 'Mirror',
+        description:
+          'A pause, before the trade. A counseling-grade reflection layer for self-directed investors.',
+        theme_color: '#FAF7F2',
+        background_color: '#FAF7F2',
         display: 'standalone',
         start_url: '/',
         icons: [
