@@ -1,35 +1,72 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AppStateProvider, useAppState } from './state/AppState.jsx';
+import { PauseProvider } from './state/pause.jsx';
+import AppShell from './components/AppShell.jsx';
 
-function App() {
-  const [count, setCount] = useState(0)
+import Welcome from './pages/onboard/Welcome.jsx';
+import SelfPortrait from './pages/onboard/SelfPortrait.jsx';
+import LensReco from './pages/onboard/LensReco.jsx';
+import WatchlistSeed from './pages/onboard/WatchlistSeed.jsx';
+import Acknowledge from './pages/onboard/Acknowledge.jsx';
 
-  return (
-    <>
-      <div>
-        <a href="https://vitejs.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+import Today from './pages/Today.jsx';
+import TickerDetail from './pages/TickerDetail.jsx';
+import Journal from './pages/Journal.jsx';
+import Reflect from './pages/Reflect.jsx';
+import You from './pages/You.jsx';
+import PulseHistory from './pages/PulseHistory.jsx';
+
+import Intent from './pages/pause/Intent.jsx';
+import Parsed from './pages/pause/Parsed.jsx';
+import Question from './pages/pause/Question.jsx';
+import Logged from './pages/pause/Logged.jsx';
+
+import Rate from './pages/checkin/Rate.jsx';
+import Saved from './pages/checkin/Saved.jsx';
+
+// Land users in the right place: onboarding if no lens chosen, else Today.
+function Root() {
+  const { onboarded, lens } = useAppState();
+  return <Navigate to={onboarded || lens ? '/today' : '/onboard/welcome'} replace />;
 }
 
-export default App
+export default function App() {
+  return (
+    <AppStateProvider>
+      <PauseProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Root />} />
+
+            {/* Onboarding + breathing-room screens — no tab bar */}
+            <Route element={<AppShell showTabBar={false} />}>
+              <Route path="/onboard/welcome" element={<Welcome />} />
+              <Route path="/onboard/self-portrait" element={<SelfPortrait />} />
+              <Route path="/onboard/lens" element={<LensReco />} />
+              <Route path="/onboard/watchlist" element={<WatchlistSeed />} />
+              <Route path="/onboard/acknowledge" element={<Acknowledge />} />
+              <Route path="/checkin/saved" element={<Saved />} />
+              <Route path="/pause/logged" element={<Logged />} />
+            </Route>
+
+            {/* Main app + in-flow screens — tab bar visible */}
+            <Route element={<AppShell showTabBar />}>
+              <Route path="/today" element={<Today />} />
+              <Route path="/ticker/:symbol" element={<TickerDetail />} />
+              <Route path="/journal" element={<Journal />} />
+              <Route path="/pulse-history" element={<PulseHistory />} />
+              <Route path="/reflect" element={<Reflect />} />
+              <Route path="/you" element={<You />} />
+              <Route path="/pause/intent" element={<Intent />} />
+              <Route path="/pause/parsed" element={<Parsed />} />
+              <Route path="/pause/question" element={<Question />} />
+              <Route path="/checkin/rate" element={<Rate />} />
+            </Route>
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </PauseProvider>
+    </AppStateProvider>
+  );
+}
